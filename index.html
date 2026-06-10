@@ -11,12 +11,11 @@
 <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Pange%20Pili%22%2C%22short_name%22%3A%22Pange%20Pili%22%2C%22start_url%22%3A%22.%2F%22%2C%22display%22%3A%22fullscreen%22%2C%22orientation%22%3A%22portrait%22%2C%22background_color%22%3A%22%231C0A00%22%2C%22theme_color%22%3A%22%231C0A00%22%7D">
 <title>Pange Pili</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Lobster&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
-<style>
+<link href="https://fonts.googleapis.com/css2?family=Lobster&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet"><style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 html{height:100%;overscroll-behavior:none}
 body{width:100%;height:100%;min-height:100dvh;background:#1C0A00;font-family:'Nunito',sans-serif;color:#FFF5E0;overflow:hidden;-webkit-user-select:none;user-select:none;overscroll-behavior:none;-webkit-text-size-adjust:100%}
-#G{position:fixed;inset:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);background:#1C0A00;display:flex;flex-direction:column;overflow:hidden}
+#G{position:fixed;inset:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);background:#1C0A00;display:flex;flex-direction:column;overflow:hidden}
 #setup{position:absolute;inset:0;z-index:90;background:#1C0A00;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:28px 24px;text-align:center;overflow-y:auto}
 .s-logo{font-family:'Lobster',cursive;font-size:clamp(44px,13vw,64px);line-height:1.05;color:#FF6B00}
 .s-logo span{color:#FFD600}
@@ -44,7 +43,7 @@ body{width:100%;height:100%;min-height:100dvh;background:#1C0A00;font-family:'Nu
 .mbar-icon{font-size:20px;width:26px;text-align:center;flex-shrink:0}
 .mbar-title{font-family:'Lobster',cursive;font-size:14px;color:#FFD600;line-height:1.2}
 .mbar-desc{font-size:10px;color:#C8A070;line-height:1.35;margin-top:1px}
-#ytb{display:none;background:#FF6B00;color:#1C0A00;font-family:'Lobster',cursive;font-size:15px;letter-spacing:1px;text-align:center;padding:5px 12px;flex-shrink:0;animation:ytbP .7s ease-in-out infinite alternate}
+#ytb{display:none;background:#FF6B00;color:#1C0A00;font-family:'Lobster',cursive;font-size:15px;text-align:center;padding:5px 12px;flex-shrink:0;animation:ytbP .7s ease-in-out infinite alternate}
 @keyframes ytbP{from{background:#FF6B00}to{background:#FFD600}}
 #table{flex:1;display:flex;align-items:center;justify-content:center;padding:5px 9px;min-height:0}
 .felt{width:100%;background:#0A2200;border:2px solid #1A4400;border-radius:18px;padding:10px 9px 8px;display:flex;flex-direction:column;align-items:center;gap:5px}
@@ -142,10 +141,7 @@ body.dm .card.danger{background:#FFF0F3;border-color:#E53935}
   <div style="font-size:10px;color:#3D1800;text-align:center;max-width:250px;line-height:1.5">Su iOS: Condividi &rarr; Aggiungi a schermata Home</div>
 </div>
 <div id="main" style="display:none;flex-direction:column;height:100%">
-  <div id="hdr">
-    <div class="hdr-logo">Pange <span>Pili</span></div>
-    <div id="hdr-manche">Manche 1</div>
-  </div>
+  <div id="hdr"><div class="hdr-logo">Pange <span>Pili</span></div><div id="hdr-manche">Manche 1</div></div>
   <div id="opps"></div>
   <div id="mbar" style="display:none"></div>
   <div id="ytb">🌶️ TOCCA A TE! 🌶️</div>
@@ -153,7 +149,7 @@ body.dm .card.danger{background:#FFF0F3;border-color:#E53935}
     <div class="felt-cards" id="felt-cards"></div>
     <div id="felt-win" style="display:none" class="felt-win"></div>
   </div></div></div>
-  <div id="blind-warn" style="display:none" class="blind-warn">🙈 Previsione al buio: non puoi vedere le tue carte prima di prevedere!</div>
+  <div id="blind-warn" style="display:none" class="blind-warn">🙈 Previsione al buio: non puoi vedere le carte prima di prevedere!</div>
   <div id="pred" style="display:none">
     <div class="pred-title" id="pred-title"></div>
     <div class="pred-hint" id="pred-hint"></div>
@@ -198,397 +194,712 @@ body.dm .card.danger{background:#FFF0F3;border-color:#E53935}
 </div>
 <div id="pflash">🌶️</div>
 <div id="toast"></div>
-</div>
-<script>
-/* PANGE PILI v5 - emoji via unicode escapes, no surrogate issues */
+</div><script>
+/* PANGE PILI v6 — clean rewrite */
+
+/* Service Worker */
 (function(){
-  if(!('serviceWorker'in navigator))return;
-  var sw='self.addEventListener("install",e=>{self.skipWaiting();});self.addEventListener("activate",e=>{self.clients.claim();});self.addEventListener("fetch",e=>{e.respondWith(fetch(e.request).catch(function(){return new Response("");}));});';
-  navigator.serviceWorker.register(URL.createObjectURL(new Blob([sw],{type:'application/javascript'}))).catch(function(){});
-})();
-(function(){
-  if(/android/i.test(navigator.userAgent)&&document.documentElement.requestFullscreen)
-    setTimeout(function(){document.documentElement.requestFullscreen().catch(function(){});},600);
+  if(!('serviceWorker' in navigator)) return;
+  var sw = [
+    'self.addEventListener("install",function(e){self.skipWaiting();});',
+    'self.addEventListener("activate",function(e){self.clients.claim();});',
+    'self.addEventListener("fetch",function(e){',
+    '  e.respondWith(fetch(e.request).catch(function(){return new Response("",{status:200});}));',
+    '});'
+  ].join('');
+  var blob = new Blob([sw], {type:'application/javascript'});
+  navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(function(){});
 })();
 
-var MAXP=5;
-var AI=['Albus','Loki','Milo'];
-var MED=['1\u00b0','2\u00b0','3\u00b0','4\u00b0'];
-var CHI='\ud83c\udf36\ufe0f'; /* chilli emoji via JS unicode escapes */
+/* Fullscreen on Android */
+(function(){
+  if(/android/i.test(navigator.userAgent) && document.documentElement.requestFullscreen) {
+    setTimeout(function(){
+      document.documentElement.requestFullscreen().catch(function(){});
+    }, 600);
+  }
+})();
 
-var MS=[
-  {id:0,ic:'\u2694\ufe0f',ti:'Primera y Ultima',de:'Chi fa la prima E ultima presa prende 1 Pili ciascuna.',n:4,nz:false,bl:false,se:false,dh:false,
-   mp:function(tr,pi){if(!tr.length)return 0;var p=0;if(tr[0].w===pi)p++;if(tr.length>1&&tr[tr.length-1].w===pi)p++;return p;}},
-  {id:1,ic:'\ud83c\udfaf',ti:'Zona Peligrosa',de:'Carte 32-36 nelle prese vinte: 1 Pili per carta pericolosa.',n:6,nz:false,bl:false,se:false,dh:true,
-   mp:function(tr,pi){var p=0;tr.forEach(function(t){if(t.w===pi)t.cards.forEach(function(c){if(!c.j&&c.v>=32&&c.v<=36)p++;});});return p;}},
-  {id:2,ic:'\ud83d\udeab',ti:'Niente Zero!',de:'Vietato prevedere 0 prese questa manche.',n:5,nz:true,bl:false,se:false,dh:false,mp:function(){return 0;}},
-  {id:3,ic:'\ud83d\udc41\ufe0f',ti:'Vedo gli Altri',de:'Vedi le carte degli avversari ma non le tue!',n:2,nz:false,bl:false,se:true,dh:false,mp:function(){return 0;}},
-  {id:4,ic:'\ud83d\ude48',ti:'Al Buio!',de:'Prevedi le prese prima di vedere le tue carte.',n:4,nz:false,bl:true,se:false,dh:false,mp:function(){return 0;}}
+/* ═══════════════════════════════════
+   CONSTANTS
+═══════════════════════════════════ */
+var MAXP = 5;
+var AI_NAMES = ['Albus','Loki','Milo'];
+var MEDALS = ['1\u00b0','2\u00b0','3\u00b0','4\u00b0'];
+var CHI = '\ud83c\udf36\ufe0f';
+
+var MISSIONS = [
+  { id:0, ic:'\u2694\ufe0f', ti:'Primera y Ultima',
+    de:'Chi fa la prima E ultima presa della manche prende 1 Pili ciascuna.',
+    n:4, nz:false, bl:false, se:false, dh:false,
+    mp: function(results, pi) {
+      if (!results.length) return 0;
+      var p = 0;
+      if (results[0].winner === pi) p++;
+      if (results.length > 1 && results[results.length-1].winner === pi) p++;
+      return p;
+    }
+  },
+  { id:1, ic:'\ud83c\udfaf', ti:'Zona Peligrosa',
+    de:'Carte 32-36 nelle prese vinte: 1 Pili per ogni carta pericolosa.',
+    n:6, nz:false, bl:false, se:false, dh:true,
+    mp: function(results, pi) {
+      var p = 0;
+      results.forEach(function(r) {
+        if (r.winner === pi) {
+          r.cards.forEach(function(c) { if (!c.j && c.v >= 32 && c.v <= 36) p++; });
+        }
+      });
+      return p;
+    }
+  },
+  { id:2, ic:'\ud83d\udeab', ti:'Niente Zero!',
+    de:'Vietato prevedere 0 prese questa manche.',
+    n:5, nz:true, bl:false, se:false, dh:false,
+    mp: function() { return 0; }
+  },
+  { id:3, ic:'\ud83d\udc41\ufe0f', ti:'Vedo gli Altri',
+    de:'Vedi le carte degli avversari ma non le tue!',
+    n:2, nz:false, bl:false, se:true, dh:false,
+    mp: function() { return 0; }
+  },
+  { id:4, ic:'\ud83d\ude48', ti:'Al Buio!',
+    de:'Prevedi le prese prima di vedere le tue carte.',
+    n:4, nz:false, bl:true, se:false, dh:false,
+    mp: function() { return 0; }
+  }
 ];
 
-var S=null,pname='',lm=-1,jci=-1,toT=null,fwR=null;
+/* ═══════════════════════════════════
+   STATE
+═══════════════════════════════════ */
+var G = null;        // game state
+var pname = '';
+var lastMid = -1;
+var jollyCI = -1;
+var toastTimer = null;
+var fwRaf = null;
+var aiTimer = null;  // single AI timer — prevents double-firing
 
-function shuf(a){var r=a.slice();for(var i=r.length-1;i>0;i--){var j=0|Math.random()*(i+1);var t=r[i];r[i]=r[j];r[j]=t;}return r;}
-function mkD(){var d=[];for(var i=1;i<=55;i++)d.push({v:i,j:false});d.push({v:null,j:true});return d;}
-function deal(n,np){var s=shuf(mkD()),h=[];for(var i=0;i<np;i++)h.push([]);for(var i=0;i<n*np;i++)h[i%np].push(s[i]);return h;}
-function pickM(){var pool=MS.filter(function(m){return m.id!==lm;});var m=pool[0|Math.random()*pool.length];lm=m.id;return m;}
-function NS(){return[pname].concat(AI);}
-function newM(base,mn,di){
-  var m=pickM(),hands=deal(m.n,4),sp=(di+1)%4;
-  return Object.assign({},base,{phase:'predict',m:m,mn:mn,hands:hands,pred:[null,null,null,null],taken:[0,0,0,0],trick:[],res:[],cur:(di+1)%4,di:di,pi:sp});
+/* ═══════════════════════════════════
+   DECK / DEAL
+═══════════════════════════════════ */
+function shuffle(a) {
+  var r = a.slice();
+  for (var i = r.length - 1; i > 0; i--) {
+    var j = 0 | Math.random() * (i + 1);
+    var t = r[i]; r[i] = r[j]; r[j] = t;
+  }
+  return r;
 }
-function init(n){pname=n;S=newM({pili:[0,0,0,0]},1,0);}
-
-function setDm(){document.body.classList[S&&S.m&&S.m.dh?'add':'remove']('dm');}
-
-function updYTB(){
-  var b=document.getElementById('ytb');
-  var show=S&&((S.phase==='play'&&S.cur===0)||(S.phase==='predict'&&S.pi===0&&S.pred[0]===null));
-  b.style.display=show?'block':'none';
+function makeDeck() {
+  var d = [];
+  for (var i = 1; i <= 55; i++) d.push({v:i, j:false});
+  d.push({v:null, j:true});
+  return d;
+}
+function dealHands(n, np) {
+  var s = shuffle(makeDeck()), h = [];
+  for (var i = 0; i < np; i++) h.push([]);
+  for (var i = 0; i < n * np; i++) h[i % np].push(s[i]);
+  return h;
+}
+function pickMission() {
+  var pool = MISSIONS.filter(function(m){ return m.id !== lastMid; });
+  var m = pool[0 | Math.random() * pool.length];
+  lastMid = m.id;
+  return m;
 }
 
-function toast(t,ms){
-  ms=ms||1800;var el=document.getElementById('toast');
-  el.innerHTML=t;el.classList.add('on');
-  clearTimeout(toT);toT=setTimeout(function(){el.classList.remove('on');},ms);
+/* ═══════════════════════════════════
+   GAME INIT
+═══════════════════════════════════ */
+function playerNames() { return [pname].concat(AI_NAMES); }
+
+function startManche(piliCarryover, mancheNum, dealerIdx) {
+  var m = pickMission();
+  var hands = dealHands(m.n, 4);
+  var firstPlayer = (dealerIdx + 1) % 4;  // player after dealer predicts first
+  G = {
+    phase:    'predict',
+    mission:  m,
+    manche:   mancheNum,
+    dealer:   dealerIdx,
+    hands:    hands,
+    pred:     [null, null, null, null],
+    taken:    [0, 0, 0, 0],
+    pili:     piliCarryover.slice(),
+    trick:    [],           // cards played this trick: [{player, card, ev}]
+    results:  [],           // completed tricks: [{winner, cards}]
+    predTurn: firstPlayer,  // whose turn to predict
+    cur:      firstPlayer   // whose turn to play (set when phase→play)
+  };
 }
 
-function pflash(){
-  var el=document.getElementById('pflash');
+function initGame(name) {
+  pname = name;
+  startManche([0,0,0,0], 1, 0);
+}
+
+/* ═══════════════════════════════════
+   UI HELPERS
+═══════════════════════════════════ */
+function $id(id) { return document.getElementById(id); }
+
+function showToast(html, ms) {
+  ms = ms || 1800;
+  var el = $id('toast');
+  el.innerHTML = html;
+  el.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove('on'); }, ms);
+}
+
+function showPiliFlash() {
+  var el = $id('pflash');
   el.classList.add('show');
-  setTimeout(function(){el.classList.remove('show');},850);
+  setTimeout(function(){ el.classList.remove('show'); }, 850);
 }
 
-function isDg(c){return!c.j&&c.v>=32&&c.v<=36;}
+function isDanger(card) { return !card.j && card.v >= 32 && card.v <= 36; }
 
-function cHTML(card,opts){
-  opts=opts||{};
-  var play=opts.play,ci=opts.ci,back=opts.back,mini=opts.mini,fly=opts.fly;
-  if(mini){
-    if(back)return'<div style="width:20px;height:30px;border-radius:3px;background:#2E1500;border:1px solid #3D1800;display:flex;align-items:center;justify-content:center;color:#3D1800;font-size:11px">&#9760;</div>';
-    var j=card.j,d=isDg(card);
-    return'<div style="width:20px;height:30px;border-radius:3px;border:1px solid '+(j?'#FFD600':d?'#E53935':'#D4B896')+';background:'+(j?'#FFFBE0':d?'#FFF0F3':'#FFF8EE')+';display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;color:'+(j?'#7C5A00':d?'#7C0000':'#3D1800')+'">'+(j?'*':card.v)+'</div>';
+function cardHTML(card, opts) {
+  opts = opts || {};
+  var play = opts.play, ci = opts.ci, back = opts.back, mini = opts.mini, fly = opts.fly;
+
+  if (mini) {
+    if (back) return '<div style="width:20px;height:30px;border-radius:3px;background:#2E1500;border:1px solid #3D1800;display:flex;align-items:center;justify-content:center;color:#3D1800;font-size:11px">&#9760;</div>';
+    var j = card.j, d = isDanger(card);
+    return '<div style="width:20px;height:30px;border-radius:3px;border:1px solid ' + (j?'#FFD600':d?'#E53935':'#D4B896') + ';background:' + (j?'#FFFBE0':d?'#FFF0F3':'#FFF8EE') + ';display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;color:' + (j?'#7C5A00':d?'#7C0000':'#3D1800') + '">' + (j ? '*' : card.v) + '</div>';
   }
-  if(back){
-    var oc=play&&ci!==undefined?' onclick="playC('+ci+')"':'';
-    return'<div class="card facedown"'+oc+'></div>';
+
+  if (back) {
+    var oc = (play && ci !== undefined) ? ' onclick="playerPlayCard(' + ci + ')"' : '';
+    return '<div class="card facedown"' + oc + '></div>';
   }
-  var j=card.j,d=isDg(card);
-  var cls='card'+(j?' jolly':d?' danger':'')+(play?' playable':' played')+(fly?' cfly':'');
-  var nc='cn'+(j?' jc':d?' dc':'');
-  var vc='cv'+(j?' jc':d?' dc':'');
-  var v=j?'*':card.v;
-  var oc=play&&ci!==undefined?' onclick="playC('+ci+')"':'';
-  return'<div class="'+cls+'"'+oc+'>'
-    +'<div class="'+nc+'" style="font-size:'+(j?'9px':'12px')+'">'+(j?'JOLLY':v)+'</div>'
-    +'<div class="'+vc+'">'+v+'</div>'
-    +'<div class="'+nc+'" style="transform:rotate(180deg);font-size:'+(j?'9px':'12px')+'">'+(j?'JOLLY':v)+'</div>'
-    +'</div>';
+
+  var j = card.j, d = isDanger(card);
+  var cls = 'card' + (j?' jolly':d?' danger':'') + (play?' playable':' played') + (fly?' cfly':'');
+  var nc = 'cn' + (j?' jc':d?' dc':'');
+  var vc = 'cv' + (j?' jc':d?' dc':'');
+  var v = j ? '*' : card.v;
+  var oc = (play && ci !== undefined) ? ' onclick="playerPlayCard(' + ci + ')"' : '';
+  return '<div class="' + cls + '"' + oc + '>'
+    + '<div class="' + nc + '" style="font-size:' + (j?'9px':'12px') + '">' + (j?'JOLLY':v) + '</div>'
+    + '<div class="' + vc + '">' + v + '</div>'
+    + '<div class="' + nc + '" style="transform:rotate(180deg);font-size:' + (j?'9px':'12px') + '">' + (j?'JOLLY':v) + '</div>'
+    + '</div>';
 }
 
-function rOpps(){
-  var ns=NS(),h='';
-  for(var i=1;i<4;i++){
-    var act=S.phase==='play'&&S.cur===i;
-    var ph='';
-    for(var j=0;j<MAXP;j++)ph+='<span class="'+(j<S.pili[i]?'dot-on':'dot-off')+'" id="pd'+i+'-'+j+'">'+CHI+'</span>';
-    var pd=S.pred[i]!==null?'P:'+S.pred[i]+' ':'';
-    var ch='';
-    if(S.m.se&&(S.phase==='predict'||S.phase==='play'))
-      ch='<div class="opp-mc">'+S.hands[i].map(function(c){return cHTML(c,{mini:true});}).join('')+'</div>';
-    h+='<div class="opp'+(act?' opp-active':'')+'"><div class="opp-name">'+ns[i]+'</div><div class="opp-pili">'+ph+'</div><div class="opp-stats">'+pd+'Prese:'+S.taken[i]+'</div>'+ch+'</div>';
+/* ═══════════════════════════════════
+   RENDER
+═══════════════════════════════════ */
+function renderOpponents() {
+  var ns = playerNames(), h = '';
+  for (var i = 1; i < 4; i++) {
+    var active = (G.phase === 'play' && G.cur === i) ||
+                 (G.phase === 'predict' && G.predTurn === i);
+    var piliH = '';
+    for (var j = 0; j < MAXP; j++) {
+      piliH += '<span class="' + (j < G.pili[i] ? 'dot-on' : 'dot-off') + '" id="pd' + i + '-' + j + '">' + CHI + '</span>';
+    }
+    var predStr = G.pred[i] !== null ? 'P:' + G.pred[i] + ' ' : '';
+    var cardsH = '';
+    if (G.mission.se && (G.phase === 'predict' || G.phase === 'play')) {
+      cardsH = '<div class="opp-mc">' + G.hands[i].map(function(c){ return cardHTML(c, {mini:true}); }).join('') + '</div>';
+    }
+    h += '<div class="opp' + (active ? ' opp-active' : '') + '">'
+       + '<div class="opp-name">' + ns[i] + '</div>'
+       + '<div class="opp-pili">' + piliH + '</div>'
+       + '<div class="opp-stats">' + predStr + 'Prese:' + G.taken[i] + '</div>'
+       + cardsH + '</div>';
   }
-  document.getElementById('opps').innerHTML=h;
+  $id('opps').innerHTML = h;
 }
 
-function rTable(fi){
-  var fc=document.getElementById('felt-cards'),fw=document.getElementById('felt-win'),ns=NS();
-  if(!S.trick.length&&!S.res.length){
-    fc.innerHTML='<div class="felt-empty">Ninguna carta todavia...</div>';
-    fw.style.display='none';return;
+function renderTable(flyIndex) {
+  var fc = $id('felt-cards'), fw = $id('felt-win'), ns = playerNames();
+  if (!G.trick.length && !G.results.length) {
+    fc.innerHTML = '<div class="felt-empty">Ninguna carta todavia...</div>';
+    fw.style.display = 'none';
+    return;
   }
-  if(S.trick.length){
-    fc.innerHTML=S.trick.map(function(t,idx){
-      return'<div class="t-slot"><div class="t-name">'+ns[t.p]+'</div>'
-        +cHTML(t.card,{fly:idx===fi})
-        +(t.ja!==undefined?'<div class="t-jolly">= '+t.ja+'</div>':'')+'</div>';
+  if (G.trick.length) {
+    fc.innerHTML = G.trick.map(function(t, idx) {
+      return '<div class="t-slot">'
+        + '<div class="t-name">' + ns[t.player] + '</div>'
+        + cardHTML(t.card, {fly: idx === flyIndex})
+        + (t.jollyAs !== undefined ? '<div class="t-jolly">= ' + t.jollyAs + '</div>' : '')
+        + '</div>';
     }).join('');
-    fw.style.display='none';
+    fw.style.display = 'none';
   } else {
-    var last=S.res[S.res.length-1];
-    fc.innerHTML=last.cards.map(function(c,i){
-      return'<div class="t-slot"><div class="t-name">'+ns[last.ps[i]]+'</div>'+cHTML(c,{})+'</div>';
+    var last = G.results[G.results.length - 1];
+    fc.innerHTML = last.cards.map(function(c, i) {
+      return '<div class="t-slot"><div class="t-name">' + ns[last.players[i]] + '</div>' + cardHTML(c, {}) + '</div>';
     }).join('');
-    fw.textContent=ns[last.w]+' prende!';
-    fw.style.display='block';
+    fw.textContent = ns[last.winner] + ' prende!';
+    fw.style.display = 'block';
   }
 }
 
-function rHand(anim){
-  var hand=document.getElementById('hand'),h=S.hands[0];
-  var canP=S.phase==='play'&&S.cur===0,see=S.m.se,n=h.length;
-  if(!n){hand.innerHTML='';return;}
-  var maxA=Math.min(32,n*5.5),step=n>1?maxA*2/(n-1):0;
-  hand.innerHTML=h.map(function(c,ci){
-    var ang=n>1?-maxA+step*ci:0,lift=Math.abs(ang)*.95;
-    var con=see&&canP?cHTML(null,{back:true,play:true,ci:ci}):cHTML(c,{play:canP,ci:ci});
-    var animS=anim?';animation:dIn .42s cubic-bezier(.34,1.2,.64,1) '+(ci*70)+'ms both':'';
-    return'<div style="transform:rotate('+ang+'deg) translateY('+lift+'px);z-index:'+ci+animS+'">'+con+'</div>';
+function renderHand(animate) {
+  var handEl = $id('hand'), h = G.hands[0];
+  var canPlay = G.phase === 'play' && G.cur === 0;
+  var hideAlways = G.mission.se;                              // se: always hide own cards
+  var hideDuringPred = G.mission.bl && G.phase === 'predict';  // bl: hide only during predict
+  var hideCards = hideAlways || hideDuringPred;
+  var n = h.length;
+  if (!n) { handEl.innerHTML = ''; return; }
+  var maxA = Math.min(32, n * 5.5), step = n > 1 ? maxA * 2 / (n - 1) : 0;
+  handEl.innerHTML = h.map(function(c, ci) {
+    var ang = n > 1 ? -maxA + step * ci : 0;
+    var lift = Math.abs(ang) * 0.95;
+    var con = hideCards ? cardHTML(null, {back:true, play:canPlay, ci:ci}) : cardHTML(c, {play:canPlay, ci:ci});
+    var animS = animate ? ';animation:dIn .42s cubic-bezier(.34,1.2,.64,1) ' + (ci*70) + 'ms both' : '';
+    return '<div style="transform:rotate(' + ang + 'deg) translateY(' + lift + 'px);z-index:' + ci + animS + '">' + con + '</div>';
   }).join('');
 }
 
-function rPBar(anim){
-  var pp=document.getElementById('pp'),pr=document.getElementById('pred'),bw=document.getElementById('blind-warn');
-  var sP=S.phase==='predict'&&S.pi===0&&S.pred[0]===null;
-  var sH=S.phase==='play'||(S.phase==='predict'&&S.pred[0]!==null);
-  var bH=S.m.bl&&sP;
-  bw.style.display=bH?'block':'none';
-  if(sP){pr.style.display='block';pp.style.display=bH?'none':'flex';rPredPan();if(!bH)rHand(false);}
-  else if(sH){pr.style.display='none';pp.style.display='flex';rHand(anim||false);}
-  else{pr.style.display='none';pp.style.display='flex';rHand(false);}
-  document.getElementById('pp-name').textContent=pname;
-  document.getElementById('pp-pred').textContent=S.pred[0]!==null?'Prev:'+S.pred[0]:'';
-  document.getElementById('pp-takes').textContent='Prese:'+S.taken[0];
-  var ph='';
-  for(var j=0;j<MAXP;j++)ph+='<span class="'+(j<S.pili[0]?'dot-on':'dot-off')+'" id="pd0-'+j+'">'+CHI+'</span>';
-  document.getElementById('pp-pili').innerHTML=ph;
+function renderPlayerBar(animate) {
+  var pp = $id('pp'), pr = $id('pred'), bw = $id('blind-warn');
+  var isMyPredTurn = G.phase === 'predict' && G.predTurn === 0 && G.pred[0] === null;
+  var isPlay = G.phase === 'play';
+  var blindHide = G.mission.bl && isMyPredTurn;
+
+  bw.style.display = blindHide ? 'block' : 'none';
+
+  if (isMyPredTurn) {
+    pr.style.display = 'block';
+    pp.style.display = 'flex';
+    renderPredPanel();
+    renderHand(false);
+  } else if (isPlay || (G.phase === 'predict' && G.pred[0] !== null)) {
+    pr.style.display = 'none';
+    pp.style.display = 'flex';
+    renderHand(animate || false);
+  } else {
+    pr.style.display = 'none';
+    pp.style.display = 'flex';
+    renderHand(false);
+  }
+
+  $id('pp-name').textContent = pname;
+  $id('pp-pred').textContent = G.pred[0] !== null ? 'Prev:' + G.pred[0] : '';
+  $id('pp-takes').textContent = 'Prese:' + G.taken[0];
+  var ph = '';
+  for (var j = 0; j < MAXP; j++) {
+    ph += '<span class="' + (j < G.pili[0] ? 'dot-on' : 'dot-off') + '" id="pd0-' + j + '">' + CHI + '</span>';
+  }
+  $id('pp-pili').innerHTML = ph;
 }
 
-function rPredPan(){
-  document.getElementById('pred-title').textContent=pname+' \u2014 Quante prese farai?';
-  document.getElementById('pred-hint').textContent=S.m.nz?'La previsione 0 \xe8 vietata!':'Hai '+S.m.n+' carte in mano';
-  var btns=document.getElementById('pred-btns');btns.innerHTML='';
-  for(var n2=0;n2<=S.m.n;n2++){
-    (function(v){
-      var b=document.createElement('div');
-      b.className='pbn'+(S.m.nz&&v===0?' no':'');
-      b.textContent=v;
-      if(!(S.m.nz&&v===0))b.onclick=function(){doP(v);};
+function renderPredPanel() {
+  $id('pred-title').textContent = pname + ' \u2014 Quante prese farai?';
+  $id('pred-hint').textContent = G.mission.nz ? 'La previsione 0 \xe8 vietata!' : 'Hai ' + G.mission.n + ' carte in mano';
+  var btns = $id('pred-btns'); btns.innerHTML = '';
+  for (var n2 = 0; n2 <= G.mission.n; n2++) {
+    (function(val) {
+      var b = document.createElement('div');
+      b.className = 'pbn' + (G.mission.nz && val === 0 ? ' no' : '');
+      b.textContent = val;
+      if (!(G.mission.nz && val === 0)) b.onclick = function(){ humanPredict(val); };
       btns.appendChild(b);
     })(n2);
   }
 }
 
-function rMbar(){
-  var mb=document.getElementById('mbar');
-  if(!S.m){mb.style.display='none';return;}
-  mb.style.display='flex';
-  mb.innerHTML='<div class="mbar-icon">'+S.m.ic+'</div><div><div class="mbar-title">'+S.m.ti+' ('+S.m.n+' carte)</div><div class="mbar-desc">'+S.m.de+'</div></div>';
+function renderMissionBar() {
+  var mb = $id('mbar');
+  if (!G.mission) { mb.style.display = 'none'; return; }
+  mb.style.display = 'flex';
+  mb.innerHTML = '<div class="mbar-icon">' + G.mission.ic + '</div>'
+    + '<div><div class="mbar-title">' + G.mission.ti + ' (' + G.mission.n + ' carte)</div>'
+    + '<div class="mbar-desc">' + G.mission.de + '</div></div>';
 }
 
-function rAll(anim){
-  document.getElementById('hdr-manche').textContent='Manche '+S.mn;
-  setDm();rMbar();rOpps();rTable(undefined);rPBar(anim||false);updYTB();
+function renderYTB() {
+  var show = G && (
+    (G.phase === 'play' && G.cur === 0) ||
+    (G.phase === 'predict' && G.predTurn === 0 && G.pred[0] === null)
+  );
+  $id('ytb').style.display = show ? 'block' : 'none';
 }
 
-function doP(n){
-  if(S.m.nz&&n===0)return;
-  S.pred[S.pi]=n;
-  toast(NS()[S.pi]+': <b>'+n+'</b> prese previste');
-  advP();
+function renderAll(animate) {
+  document.body.classList[G.mission.dh ? 'add' : 'remove']('dm');
+  $id('hdr-manche').textContent = 'Manche ' + G.manche;
+  renderMissionBar();
+  renderOpponents();
+  renderTable(undefined);
+  renderPlayerBar(animate || false);
+  renderYTB();
 }
 
-function advP(){
-  var done=S.pred.filter(function(p){return p!==null;}).length;
-  if(done>=4){
-    S.phase='play';S.cur=(S.di+1)%4;
-    if(S.cur===0)toast('<b>Tocca a te!</b> Sei il primo',2000);
-    else toast('<b>'+NS()[S.cur]+'</b> inizia!');
-    rAll(true);if(S.cur!==0)setTimeout(aiPred,1000);return;
-  }
-  var nxt=(S.pi+1)%4;
-  while(S.pred[nxt]!==null)nxt=(nxt+1)%4;
-  S.pi=nxt;rAll(false);
-  if(nxt!==0)setTimeout(aiPred,650);
+/* ═══════════════════════════════════
+   PREDICTION PHASE
+═══════════════════════════════════ */
+function humanPredict(n) {
+  if (G.phase !== 'predict' || G.predTurn !== 0) return;
+  if (G.mission.nz && n === 0) return;
+  submitPrediction(0, n);
 }
 
-function aiPred(){
-  if(!S||S.phase!=='predict')return;
-  var pi=S.pi;if(pi===0||S.pred[pi]!==null)return;
-  var h=S.hands[pi],hi=h.filter(function(c){return c.j||c.v>=30;}).length;
-  var p=Math.min(Math.max(S.m.nz?1:0,Math.round(hi*.6+Math.random()*.8)),S.m.n);
-  if(S.m.nz&&p===0)p=1;
-  doP(p);
+function submitPrediction(pi, n) {
+  G.pred[pi] = n;
+  showToast(playerNames()[pi] + ': <b>' + n + '</b> prese previste');
+  advancePrediction();
 }
 
-window.playC=function(ci){
-  if(S.phase!=='play'||S.cur!==0)return;
-  var c=S.hands[0][ci];if(!c)return;
-  if(c.j){
-    jci=ci;
-    var jg=document.getElementById('jgrid');jg.innerHTML='';
-    for(var v=1;v<=55;v++){
-      (function(val){
-        var d=document.createElement('div');d.className='jv';d.textContent=val;
-        d.onclick=function(){document.getElementById('jolly-ov').style.display='none';exP(0,jci,val);};
-        jg.appendChild(d);
-      })(v);
+function advancePrediction() {
+  // Check if all 4 players have predicted
+  var allDone = G.pred[0]!==null && G.pred[1]!==null && G.pred[2]!==null && G.pred[3]!==null;
+  if (allDone) {
+    G.phase = 'play';
+    G.cur = (G.dealer + 1) % 4;
+    renderAll(true);
+    if (G.cur === 0) {
+      showToast('<b>Tocca a te!</b> Sei il primo a giocare', 2200);
+      renderYTB();
+    } else {
+      showToast('<b>' + playerNames()[G.cur] + '</b> inizia!');
+      scheduleAI();
     }
-    document.getElementById('jolly-ov').style.display='flex';
     return;
   }
-  exP(0,ci,c.v);
+  // Move to next player who hasn't predicted yet
+  var next = (G.predTurn + 1) % 4;
+  while (G.pred[next] !== null) next = (next + 1) % 4;
+  G.predTurn = next;
+  renderAll(false);
+  if (next !== 0) {
+    scheduleAI();
+  }
+}
+
+function aiPredict() {
+  if (!G || G.phase !== 'predict' || G.predTurn === 0) return;
+  var pi = G.predTurn;
+  if (G.pred[pi] !== null) return;
+  var h = G.hands[pi];
+  var high = h.filter(function(c){ return c.j || c.v >= 30; }).length;
+  var p = Math.round(high * 0.6 + Math.random() * 0.8);
+  p = Math.max(G.mission.nz ? 1 : 0, Math.min(p, G.mission.n));
+  if (G.mission.nz && p === 0) p = 1;
+  submitPrediction(pi, p);
+}
+
+/* ═══════════════════════════════════
+   PLAY PHASE
+═══════════════════════════════════ */
+function scheduleAI() {
+  clearTimeout(aiTimer);
+  aiTimer = setTimeout(runAI, 700);
+}
+
+function runAI() {
+  if (!G) return;
+  if (G.phase === 'predict' && G.predTurn !== 0) { aiPredict(); return; }
+  if (G.phase === 'play' && G.cur !== 0) { aiPlayCard(); return; }
+}
+
+window.playerPlayCard = function(ci) {
+  if (!G || G.phase !== 'play' || G.cur !== 0) return;
+  var card = G.hands[0][ci];
+  if (!card) return;
+  if (card.j) {
+    openJollyModal(ci);
+    return;
+  }
+  playCard(0, ci, card.v);
 };
 
-document.getElementById('jm-cancel').onclick=function(){document.getElementById('jolly-ov').style.display='none';};
-
-function exP(pi,ci,ev){
-  var card=S.hands[pi][ci];S.hands[pi].splice(ci,1);
-  var tl=S.trick.length;
-  S.trick.push({p:pi,card:card,ev:ev,ja:card.j?ev:undefined});
-  rTable(tl);rOpps();rPBar(false);updYTB();
-  if(S.trick.length===4){setTimeout(resTr,320);return;}
-  S.cur=(pi+1)%4;
-  if(S.cur===0)toast('<b>Tocca a te!</b>');
-  updYTB();
-  if(S.cur!==0)setTimeout(aiPlay,700);
+function openJollyModal(ci) {
+  jollyCI = ci;
+  var jg = $id('jgrid'); jg.innerHTML = '';
+  for (var v = 1; v <= 55; v++) {
+    (function(val) {
+      var d = document.createElement('div');
+      d.className = 'jv'; d.textContent = val;
+      d.onclick = function() { $id('jolly-ov').style.display = 'none'; playCard(0, jollyCI, val); };
+      jg.appendChild(d);
+    })(v);
+  }
+  $id('jolly-ov').style.display = 'flex';
 }
+$id('jm-cancel').onclick = function(){ $id('jolly-ov').style.display = 'none'; };
 
-function resTr(){
-  var wi=0,best=S.trick[0].ev;
-  for(var i=1;i<4;i++)if(S.trick[i].ev>best){best=S.trick[i].ev;wi=i;}
-  var w=S.trick[wi].p;S.taken[w]++;
-  S.res.push({w:w,cards:S.trick.map(function(t){return t.card;}),evs:S.trick.map(function(t){return t.ev;}),ps:S.trick.map(function(t){return t.p;})});
-  toast(NS()[w]+' prende!');S.trick=[];
-  if(S.hands[0].length===0){setTimeout(endM,700);return;}
-  S.cur=w;rAll(false);
-  if(w===0)toast('<b>Hai vinto la presa! Tocca a te.</b>',2200);
-  else if(S.cur!==0)setTimeout(aiPlay,1000);
-}
+function aiPlayCard() {
+  if (!G || G.phase !== 'play' || G.cur === 0) return;
+  var pi = G.cur;
+  var hand = G.hands[pi];
+  if (!hand || !hand.length) return;
 
-function aiPlay(){
-  if(!S||S.phase!=='play'||S.cur===0)return;
-  var pi=S.cur,h=S.hands[pi];if(!h||!h.length)return;
-  setTimeout(function(){
-    var need=S.pred[pi]-S.taken[pi];
-    var hi=S.trick.length?Math.max.apply(null,S.trick.map(function(t){return t.ev;})):0;
-    var srt=h.map(function(c,i){return{c:c,i:i,ev:c.j?28:c.v};}).sort(function(a,b){return a.ev-b.ev;});
-    var win=srt.filter(function(x){return x.ev>hi;}),lose=srt.filter(function(x){return x.ev<=hi;});
-    var ch;
-    if(need>0){
-      if(S.m.id===1){var sw=win.filter(function(x){return x.ev<32||x.ev>36;});ch=sw[0]||win[0]||srt[srt.length-1];}
-      else ch=win[0]||srt[srt.length-1];
+  var need = G.pred[pi] - G.taken[pi];
+  var curHigh = G.trick.length
+    ? Math.max.apply(null, G.trick.map(function(t){ return t.ev; }))
+    : 0;
+
+  var sorted = hand.map(function(c, i){ return {c:c, i:i, ev: c.j ? 28 : c.v}; })
+                   .sort(function(a,b){ return a.ev - b.ev; });
+
+  var winners = sorted.filter(function(x){ return x.ev > curHigh; });
+  var losers  = sorted.filter(function(x){ return x.ev <= curHigh; });
+
+  var choice;
+  if (need > 0) {
+    // want to win this trick
+    if (G.mission.id === 1) {
+      var safeW = winners.filter(function(x){ return x.ev < 32 || x.ev > 36; });
+      choice = safeW[0] || winners[0] || sorted[sorted.length - 1];
     } else {
-      if(S.m.id===1){var sl=srt.filter(function(x){return x.ev<32||x.ev>36;});var b2=sl.length?sl:srt;ch=b2.filter(function(x){return x.ev<=hi;})[0]||b2[0];}
-      else ch=lose[0]||srt[0];
+      choice = winners[0] || sorted[sorted.length - 1];
     }
-    exP(pi,ch.i,ch.c.j?ch.ev:ch.c.v);
-  },380);
-}
-
-function endM(){
-  var mp=[0,0,0,0];
-  for(var i=0;i<4;i++){mp[i]=S.m.mp(S.res,i);S.pili[i]+=mp[i];}
-  for(var i=0;i<4;i++)S.pili[i]+=Math.abs(S.pred[i]-S.taken[i]);
-  animP(mp,function(){showRes(mp);});
-}
-
-function animP(mp,cb){
-  rAll(false);var delay=0;
-  for(var i=0;i<4;i++){
-    var diff=Math.abs(S.pred[i]-S.taken[i])+mp[i];
-    for(var j=0;j<diff;j++){
-      (function(ii,idx){
-        setTimeout(function(){
-          var el=document.getElementById('pd'+ii+'-'+idx);
-          if(el)el.classList.add('ppop');
-          pflash();
-        },delay);
-      })(i,S.pili[i]-diff+j);
-      delay+=220;
+  } else {
+    // want to lose
+    if (G.mission.id === 1) {
+      var safeAll = sorted.filter(function(x){ return x.ev < 32 || x.ev > 36; });
+      var base = safeAll.length ? safeAll : sorted;
+      choice = base.filter(function(x){ return x.ev <= curHigh; })[0] || base[0];
+    } else {
+      choice = losers[0] || sorted[0];
     }
   }
-  setTimeout(cb,delay+500);
+
+  playCard(pi, choice.i, choice.c.j ? choice.ev : choice.c.v);
 }
 
-function showRes(mp){
-  S.phase='result';var ns=NS();
-  document.getElementById('ov-rows').innerHTML=ns.map(function(n,i){
-    var diff=Math.abs(S.pred[i]-S.taken[i]),mpi=mp[i],ok=diff===0&&mpi===0;
-    return'<div class="ov-row"><div class="ov-nm">'+n+'</div>'
-      +'<span style="flex:1;font-size:11px;color:#7C4A00">P:'+S.pred[i]+' F:'+S.taken[i]+'</span>'
-      +(ok?'<span class="ok">Perfetto!</span>'
-        :(diff>0?'<span class="bad">+'+diff+' '+CHI+'</span>':'')
-        +(mpi>0?'<span class="bad">+'+mpi+' '+CHI+' miss.</span>':''))
-      +'</div>';
+function playCard(pi, ci, ev) {
+  var card = G.hands[pi][ci];
+  G.hands[pi].splice(ci, 1);
+
+  var flyIdx = G.trick.length;
+  G.trick.push({ player: pi, card: card, ev: ev, jollyAs: card.j ? ev : undefined });
+
+  if (G.trick.length === 4) {
+    // Show last card briefly, then resolve
+    renderTable(flyIdx);
+    renderOpponents();
+    renderPlayerBar(false);
+    renderYTB();
+    setTimeout(resolveTrick, 400);
+  } else {
+    G.cur = (pi + 1) % 4;
+    renderTable(flyIdx);
+    renderOpponents();
+    renderPlayerBar(false);
+    renderYTB();
+    if (G.cur === 0) {
+      showToast('<b>Tocca a te!</b>');
+    } else {
+      scheduleAI();
+    }
+  }
+}
+
+function resolveTrick() {
+  // Find winner
+  var best = 0;
+  for (var i = 1; i < 4; i++) {
+    if (G.trick[i].ev > G.trick[best].ev) best = i;
+  }
+  var winner = G.trick[best].player;
+  G.taken[winner]++;
+  G.results.push({
+    winner:  winner,
+    cards:   G.trick.map(function(t){ return t.card; }),
+    evs:     G.trick.map(function(t){ return t.ev; }),
+    players: G.trick.map(function(t){ return t.player; })
+  });
+  showToast(playerNames()[winner] + ' prende!');
+  G.trick = [];
+
+  if (G.hands[0].length === 0) {
+    // All tricks played
+    setTimeout(endManche, 800);
+    return;
+  }
+
+  // Winner leads next trick
+  G.cur = winner;
+  renderAll(false);
+
+  if (winner === 0) {
+    showToast('<b>Hai vinto la presa! Tocca a te.</b>', 2200);
+    renderYTB();
+  } else {
+    scheduleAI();
+  }
+}
+
+/* ═══════════════════════════════════
+   SCORING
+═══════════════════════════════════ */
+function endManche() {
+  // Calculate mission pili
+  var missionPili = [0,0,0,0];
+  for (var i = 0; i < 4; i++) {
+    missionPili[i] = G.mission.mp(G.results, i);
+    G.pili[i] += missionPili[i];
+  }
+  // Calculate prediction pili
+  for (var i = 0; i < 4; i++) {
+    G.pili[i] += Math.abs(G.pred[i] - G.taken[i]);
+  }
+
+  animatePili(missionPili, function(){ showResult(missionPili); });
+}
+
+function animatePili(missionPili, cb) {
+  renderAll(false);
+  var delay = 0;
+  for (var i = 0; i < 4; i++) {
+    var diff = Math.abs(G.pred[i] - G.taken[i]) + missionPili[i];
+    for (var j = 0; j < diff; j++) {
+      // pili[i] already updated, so index of new dots = pili[i]-diff .. pili[i]-1
+      var dotIdx = G.pili[i] - diff + j;
+      (function(ii, idx) {
+        setTimeout(function() {
+          var el = $id('pd' + ii + '-' + idx);
+          if (el) el.classList.add('ppop');
+          showPiliFlash();
+        }, delay);
+      })(i, dotIdx);
+      delay += 220;
+    }
+  }
+  setTimeout(cb, delay + 500);
+}
+
+function showResult(missionPili) {
+  G.phase = 'result';
+  var ns = playerNames();
+  $id('ov-rows').innerHTML = ns.map(function(n, i) {
+    var diff = Math.abs(G.pred[i] - G.taken[i]), mpi = missionPili[i], ok = diff === 0 && mpi === 0;
+    return '<div class="ov-row">'
+      + '<div class="ov-nm">' + n + '</div>'
+      + '<span style="flex:1;font-size:11px;color:#7C4A00">P:' + G.pred[i] + ' F:' + G.taken[i] + '</span>'
+      + (ok ? '<span class="ok">Perfetto!</span>'
+        : (diff > 0 ? '<span class="bad">+' + diff + ' ' + CHI + '</span>' : '')
+          + (mpi > 0 ? '<span class="bad">+' + mpi + ' ' + CHI + ' miss.</span>' : ''))
+      + '</div>';
   }).join('');
-  document.getElementById('result-ov').style.display='flex';
+  $id('result-ov').style.display = 'flex';
 }
 
-document.getElementById('next-btn').onclick=function(){
-  document.getElementById('result-ov').style.display='none';
-  if(Math.max.apply(null,S.pili)>=MAXP){showEnd();return;}
-  S=newM({pili:S.pili},S.mn+1,(S.di+1)%4);rAll(true);kickAI();
+$id('next-btn').onclick = function() {
+  $id('result-ov').style.display = 'none';
+  if (Math.max.apply(null, G.pili) >= MAXP) { showEnd(); return; }
+  startManche(G.pili, G.manche + 1, (G.dealer + 1) % 4);
+  renderAll(true);
+  kickStart();
 };
 
-function showEnd(){
-  var minP=Math.min.apply(null,S.pili),w=S.pili.indexOf(minP),ns=NS(),iw=w===0;
-  if(iw){startWin();return;}
-  document.getElementById('end-title').innerHTML='Hai Perso!';
-  document.getElementById('end-sub').textContent=ns[w]+' vince con '+minP+' Pili';
-  var srt=[0,1,2,3].sort(function(a,b){return S.pili[a]-S.pili[b];});
-  document.getElementById('eo-rows').innerHTML=srt.map(function(pi,r){
-    return'<div class="eo-row'+(pi===w?' win':'')+'"><div class="eo-medal">'+MED[r]+'</div><div class="eo-rn">'+ns[pi]+'</div><div style="font-size:12px;color:#7C4A00">'+S.pili[pi]+' Pili</div></div>';
+/* ═══════════════════════════════════
+   END GAME
+═══════════════════════════════════ */
+function showEnd() {
+  var minP = Math.min.apply(null, G.pili);
+  var winner = G.pili.indexOf(minP);
+  var ns = playerNames();
+  if (winner === 0) { startWinAnim(); return; }
+  $id('end-title').innerHTML = 'Hai Perso!';
+  $id('end-sub').textContent = ns[winner] + ' vince con ' + minP + ' Pili';
+  var sorted = [0,1,2,3].sort(function(a,b){ return G.pili[a] - G.pili[b]; });
+  $id('eo-rows').innerHTML = sorted.map(function(pi, r) {
+    return '<div class="eo-row' + (pi === winner ? ' win' : '') + '">'
+      + '<div class="eo-medal">' + MEDALS[r] + '</div>'
+      + '<div class="eo-rn">' + ns[pi] + '</div>'
+      + '<div style="font-size:12px;color:#7C4A00">' + G.pili[pi] + ' Pili</div>'
+      + '</div>';
   }).join('');
-  document.getElementById('end-ov').style.display='flex';
+  $id('end-ov').style.display = 'flex';
 }
 
-document.getElementById('rivincita-btn').onclick=function(){
-  document.getElementById('end-ov').style.display='none';
-  lm=-1;S=newM({pili:[0,0,0,0]},1,0);rAll(true);kickAI();
+$id('rivincita-btn').onclick = function() {
+  $id('end-ov').style.display = 'none';
+  lastMid = -1;
+  startManche([0,0,0,0], 1, 0);
+  renderAll(true); kickStart();
 };
-document.getElementById('cambia-btn').onclick=function(){
-  document.getElementById('end-ov').style.display='none';
-  document.getElementById('main').style.display='none';
-  document.getElementById('setup').style.display='flex';
-};
-
-function startWin(){document.getElementById('win-ov').classList.add('show');startFW();}
-
-document.getElementById('win-go').onclick=function(){
-  cancelAnimationFrame(fwR);
-  document.getElementById('win-ov').classList.remove('show');
-  lm=-1;S=newM({pili:[0,0,0,0]},1,0);rAll(true);kickAI();
+$id('cambia-btn').onclick = function() {
+  $id('end-ov').style.display = 'none';
+  $id('main').style.display = 'none';
+  $id('setup').style.display = 'flex';
 };
 
-function startFW(){
-  var cv=document.getElementById('fw-cv');
-  var W=cv.width=cv.offsetWidth||window.innerWidth;
-  var H=cv.height=cv.offsetHeight||window.innerHeight;
-  var ctx=cv.getContext('2d'),pts=[];
-  function burst(){
-    var x=W*(.15+Math.random()*.7),y=H*(.08+Math.random()*.45),hue=0|Math.random()*360,cnt=55+0|Math.random()*35;
-    for(var i=0;i<cnt;i++){
-      var a=Math.random()*Math.PI*2,sp=2+Math.random()*5;
+/* ═══════════════════════════════════
+   WIN ANIMATION
+═══════════════════════════════════ */
+function startWinAnim() {
+  $id('win-ov').classList.add('show');
+  startFireworks();
+}
+$id('win-go').onclick = function() {
+  cancelAnimationFrame(fwRaf);
+  $id('win-ov').classList.remove('show');
+  lastMid = -1;
+  startManche([0,0,0,0], 1, 0);
+  renderAll(true); kickStart();
+};
+
+function startFireworks() {
+  var cv = $id('fw-cv');
+  var W = cv.width  = cv.offsetWidth  || window.innerWidth;
+  var H = cv.height = cv.offsetHeight || window.innerHeight;
+  var ctx = cv.getContext('2d'), pts = [];
+  function burst() {
+    var x = W*(.15+Math.random()*.7), y = H*(.08+Math.random()*.45);
+    var hue = 0|Math.random()*360, cnt = 55 + 0|Math.random()*35;
+    for (var i = 0; i < cnt; i++) {
+      var a = Math.random()*Math.PI*2, sp = 2+Math.random()*5;
       pts.push({x:x,y:y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,al:1,sz:2+Math.random()*3,hue:(hue+0|Math.random()*50)%360,dc:.014+Math.random()*.018});
     }
   }
-  var last=0;
-  (function loop(ts){
-    fwR=requestAnimationFrame(loop);ctx.clearRect(0,0,W,H);
-    if(ts-last>640){burst();last=ts;}
-    for(var i=pts.length-1;i>=0;i--){
-      var p=pts[i];p.x+=p.vx;p.y+=p.vy;p.vy+=.09;p.al-=p.dc;p.vx*=.98;p.vy*=.98;
-      if(p.al<=0){pts.splice(i,1);continue;}
-      ctx.globalAlpha=p.al;ctx.fillStyle='hsl('+p.hue+',100%,65%)';
-      ctx.beginPath();ctx.arc(p.x,p.y,p.sz,0,Math.PI*2);ctx.fill();
+  var lastT = 0;
+  (function loop(ts) {
+    fwRaf = requestAnimationFrame(loop);
+    ctx.clearRect(0,0,W,H);
+    if (ts - lastT > 640) { burst(); lastT = ts; }
+    for (var i = pts.length-1; i >= 0; i--) {
+      var p = pts[i]; p.x+=p.vx; p.y+=p.vy; p.vy+=.09; p.al-=p.dc; p.vx*=.98; p.vy*=.98;
+      if (p.al <= 0) { pts.splice(i,1); continue; }
+      ctx.globalAlpha = p.al;
+      ctx.fillStyle = 'hsl(' + p.hue + ',100%,65%)';
+      ctx.beginPath(); ctx.arc(p.x,p.y,p.sz,0,Math.PI*2); ctx.fill();
     }
-    ctx.globalAlpha=1;
+    ctx.globalAlpha = 1;
   })(0);
 }
 
-function kickAI(){if(!S||S.phase!=='predict')return;if(S.pi!==0&&S.pred[S.pi]===null)setTimeout(aiPred,700);}
-
-function startGame(){
-  var v=(document.getElementById('pname').value||'').trim()||'Jugador';
-  lm=-1;init(v);
-  document.getElementById('setup').style.display='none';
-  var m=document.getElementById('main');m.style.display='flex';m.style.flexDirection='column';m.style.height='100%';
-  rAll(true);kickAI();
+/* ═══════════════════════════════════
+   STARTUP
+═══════════════════════════════════ */
+function kickStart() {
+  // If it's NOT the human's turn to do something, trigger the AI
+  if (G.phase === 'predict' && G.predTurn !== 0) {
+    scheduleAI();
+  } else if (G.phase === 'play' && G.cur !== 0) {
+    scheduleAI();
+  }
 }
-document.getElementById('gobtn').onclick=startGame;
-document.getElementById('pname').addEventListener('keydown',function(e){if(e.key==='Enter')startGame();});
-setTimeout(function(){try{document.getElementById('pname').focus();}catch(e){}},300);
+
+function startGame() {
+  var v = ($id('pname').value || '').trim() || 'Jugador';
+  lastMid = -1;
+  initGame(v);
+  $id('setup').style.display = 'none';
+  var m = $id('main');
+  m.style.display = 'flex';
+  m.style.flexDirection = 'column';
+  m.style.height = '100%';
+  renderAll(true);
+  kickStart();
+}
+
+$id('gobtn').onclick = startGame;
+$id('pname').addEventListener('keydown', function(e){ if (e.key === 'Enter') startGame(); });
+setTimeout(function(){ try{ $id('pname').focus(); } catch(e){} }, 300);
 </script>
 </body>
 </html>
